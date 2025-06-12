@@ -3,13 +3,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import CampaignCard from "@/components/CampaignCard";
 import { Search } from "lucide-react";
 
 export default function Campaigns() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [activeTab, setActiveTab] = useState<"ongoing" | "completed">("ongoing");
 
   const { data: campaigns, isLoading } = useQuery({
     queryKey: ["/api/campaigns"],
@@ -33,6 +33,9 @@ export default function Campaigns() {
     const matchesCategory = !selectedCategory || campaign.category.id.toString() === selectedCategory;
     return matchesSearch && matchesCategory;
   }) || [];
+
+  const ongoingCampaigns = filteredCampaigns.filter((c: any) => c.status?.toLowerCase() !== "completed");
+  const completedCampaigns = filteredCampaigns.filter((c: any) => c.status?.toLowerCase() === "completed");
 
   if (isLoading) {
     return (
@@ -94,17 +97,48 @@ export default function Campaigns() {
         </div>
       </div>
 
-      {/* Lưới chiến dịch */}
-      {filteredCampaigns.length === 0 ? (
-        <div className="text-center py-12">
-          <h3 className="text-lg font-semibold text-neutral-900 mb-2">Không tìm thấy chiến dịch nào</h3>
-          <p className="text-neutral-600">Hãy thử thay đổi từ khóa hoặc bộ lọc.</p>
+      {/* Tabs */}
+      <div className="flex gap-4 mb-8">
+        <Button
+          variant={activeTab === "ongoing" ? "default" : "outline"}
+          onClick={() => setActiveTab("ongoing")}
+        >
+          Đang thực hiện
+        </Button>
+        <Button
+          variant={activeTab === "completed" ? "default" : "outline"}
+          onClick={() => setActiveTab("completed")}
+        >
+          Đã hoàn thành
+        </Button>
+      </div>
+
+      {/* Nội dung tab */}
+      {activeTab === "ongoing" ? (
+        <div>
+          <h2 className="text-xl font-semibold mb-4 text-primary">Chiến dịch đang thực hiện</h2>
+          {ongoingCampaigns.length === 0 ? (
+            <div className="text-center py-8 text-neutral-500">Không có chiến dịch nào đang thực hiện</div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {ongoingCampaigns.map((campaign: any) => (
+                <CampaignCard key={campaign.id} campaign={campaign} />
+              ))}
+            </div>
+          )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredCampaigns.map((campaign: any) => (
-            <CampaignCard key={campaign.id} campaign={campaign} />
-          ))}
+        <div>
+          <h2 className="text-xl font-semibold mb-4 text-green-600">Chiến dịch đã hoàn thành</h2>
+          {completedCampaigns.length === 0 ? (
+            <div className="text-center py-8 text-neutral-500">Chưa có chiến dịch nào hoàn thành</div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {completedCampaigns.map((campaign: any) => (
+                <CampaignCard key={campaign.id} campaign={campaign} />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

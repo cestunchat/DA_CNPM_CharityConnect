@@ -10,16 +10,22 @@ import { useToast } from "@/hooks/use-toast";
 import DonationModal from "@/components/DonationModal";
 import { CheckCircle, Heart, Share, Star, Eye } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function CampaignDetail() {
   const { id } = useParams();
   const [isDonationModalOpen, setIsDonationModalOpen] = useState(false);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   // State cho dialog xem tất cả cập nhật
   const [openAllUpdates, setOpenAllUpdates] = useState(false);
+
+  // State cho đánh giá
+  const [ratingValue, setRatingValue] = useState(5);
+  const [ratingComment, setRatingComment] = useState("");
+  const [isSubmittingRating, setIsSubmittingRating] = useState(false);
 
   const { data: campaign, isLoading } = useQuery({
     queryKey: [`/api/campaigns/${id}`],
@@ -44,6 +50,57 @@ export default function CampaignDetail() {
       return response.json();
     },
   });
+
+  // Lấy danh sách đánh giá
+  const { data: ratings, refetch: refetchRatings } = useQuery({
+    queryKey: [`/api/ratings/campaign/${id}`],
+    queryFn: async () => {
+      const response = await fetch(`/api/ratings/campaign/${id}`);
+      return response.json();
+    },
+  });
+
+  // Trung bình số sao đánh giá
+  const avgRating =
+    ratings && ratings.length > 0
+      ? (ratings.reduce((sum: number, r: any) => sum + r.rating, 0) / ratings.length).toFixed(1)
+      : null;
+
+  // Kiểm tra user đã donate chưa
+  const hasDonated = !!donations?.some((d: any) => d.userId === user?.id);
+
+  // Kiểm tra user đã đánh giá chưa
+  const hasRated = !!ratings?.some((r: any) => r.userId === user?.id);
+
+  // Gửi đánh giá (bổ sung userId vào body)
+  const handleSubmitRating = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmittingRating(true);
+    try {
+      const res = await fetch("/api/ratings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          campaignId: Number(id),
+          rating: ratingValue,
+          comment: ratingComment,
+          userId: user?.id, // BẮT BUỘC PHẢI GỬI userId
+        }),
+      });
+      if (res.ok) {
+        toast({ title: "Đánh giá thành công!" });
+        setRatingComment("");
+        setRatingValue(5);
+        refetchRatings();
+      } else {
+        const data = await res.json();
+        toast({ title: "Không thể đánh giá", description: data.message, variant: "destructive" });
+      }
+    } catch {
+      toast({ title: "Có lỗi xảy ra", variant: "destructive" });
+    }
+    setIsSubmittingRating(false);
+  };
 
   const shareMutation = useMutation({
     mutationFn: async () => {
@@ -204,6 +261,83 @@ export default function CampaignDetail() {
               </CardContent>
             </Card>
           )}
+
+          {/* Đánh giá chiến dịch */}
+          <Card className="mt-8 mb-6">
+            <CardHeader>
+              <h2 className="text-xl font-semibold text-neutral-900 flex items-center gap-2">
+                Đánh giá chiến dịch
+                {avgRating && (
+                  <span className="flex items-center text-yellow-500 text-base ml-2">
+                    <Star className="w-5 h-5 mr-1" fill="#facc15" />
+                    {avgRating}/5
+                  </span>
+                )}
+              </h2>
+            </CardHeader>
+            <CardContent className="p-6 space-y-6">
+              {/* Hiển thị danh sách đánh giá */}
+              {ratings && ratings.length > 0 ? (
+                <div className="space-y-4">
+                  {ratings.map((r: any) => (
+                    <div key={r.id} className="border-b pb-3">
+                      <div className="flex items-center mb-1">
+                        <div className="flex text-yellow-400 mr-2">
+                          {[...Array(r.rating)].map((_, i) => (
+                            <Star key={i} className="w-4 h-4 fill-current" />
+                          ))}
+                        </div>
+                        <span className="text-sm text-neutral-700 font-medium">{r.user?.firstName || "Người dùng"}</span>
+                        <span className="text-xs text-neutral-500 ml-2">{new Date(r.createdAt).toLocaleDateString()}</span>
+                      </div>
+                      <div className="text-sm text-neutral-700">{r.comment}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-neutral-500">Chưa có đánh giá nào cho chiến dịch này.</div>
+              )}
+
+              {/* Form đánh giá */}
+              {isAuthenticated ? (
+                hasDonated ? (
+                  hasRated ? (
+                    <div className="text-green-600 font-medium">Bạn đã đánh giá chiến dịch này.</div>
+                  ) : (
+                    <form onSubmit={handleSubmitRating} className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm">Chọn số sao:</span>
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            className={star <= ratingValue ? "text-yellow-400" : "text-gray-300"}
+                            onClick={() => setRatingValue(star)}
+                            aria-label={`Đánh giá ${star} sao`}
+                          >
+                            <Star className="w-6 h-6" fill={star <= ratingValue ? "#facc15" : "none"} />
+                          </button>
+                        ))}
+                      </div>
+                      <Textarea
+                        placeholder="Nhận xét của bạn về chiến dịch này..."
+                        value={ratingComment}
+                        onChange={e => setRatingComment(e.target.value)}
+                        required
+                      />
+                      <Button type="submit" disabled={isSubmittingRating}>
+                        {isSubmittingRating ? "Đang gửi..." : "Gửi đánh giá"}
+                      </Button>
+                    </form>
+                  )
+                ) : (
+                  <div className="text-red-600 font-medium">Bạn cần quyên góp cho chiến dịch này để có thể đánh giá.</div>
+                )
+              ) : (
+                <div className="text-blue-600 font-medium">Vui lòng đăng nhập để đánh giá chiến dịch.</div>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Thông tin tổ chức */}
           <Card>

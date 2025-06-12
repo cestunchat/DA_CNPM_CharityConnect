@@ -28,6 +28,7 @@ import {
   type InsertCampaignExtendRequest,
 } from "@shared/schema";
 import { db } from "./db";
+import { inArray } from "drizzle-orm";
 import { eq, desc, asc, and, sql, count } from "drizzle-orm";
 
 export interface IStorage {
@@ -36,12 +37,14 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserRole(id: number, role: 'user' | 'organization' | 'admin'): Promise<void>;
+  updateUser(id: number, updateData: Partial<User>): Promise<void>;
 
   // Organization operations
   createOrganization(org: InsertOrganization): Promise<Organization>;
   getOrganization(id: number): Promise<Organization | undefined>;
   getOrganizationByUserId(userId: number): Promise<Organization | undefined>;
   updateOrganizationStatus(id: number, status: 'pending' | 'approved' | 'rejected'): Promise<void>;
+  updateOrganization(id: number, updateData: Partial<Organization>): Promise<void>;
   getPendingOrganizations(): Promise<Organization[]>;
   getApprovedOrganizations(): Promise<(Organization & { user: User })[]>;
 
@@ -86,6 +89,9 @@ export interface IStorage {
   extendCampaignTarget(campaignId: number, newTarget: string): Promise<void>;
   updateCampaignExtendRequestStatus(id: number, status: string, extra: { adminId?: number, reviewedAt?: Date, adminNote?: string }): Promise<void>;
 
+  // Thêm hàm lấy tất cả yêu cầu hoàn thành (type = "complete")
+  getCampaignCompleteRequests(filter?: { status?: string }): Promise<CampaignExtendRequest[]>;
+
   // Statistics
   getPlatformStats(): Promise<{
     totalRaised: string;
@@ -116,6 +122,10 @@ export class DatabaseStorage implements IStorage {
     await db.update(users).set({ role }).where(eq(users.id, id));
   }
 
+  async updateUser(id: number, updateData: Partial<User>): Promise<void> {
+    await db.update(users).set(updateData).where(eq(users.id, id));
+  }
+
   // Organization operations
   async createOrganization(insertOrg: InsertOrganization): Promise<Organization> {
     const [org] = await db.insert(organizations).values(insertOrg).returning();
@@ -134,6 +144,10 @@ export class DatabaseStorage implements IStorage {
 
   async updateOrganizationStatus(id: number, status: 'pending' | 'approved' | 'rejected'): Promise<void> {
     await db.update(organizations).set({ status }).where(eq(organizations.id, id));
+  }
+
+  async updateOrganization(id: number, updateData: Partial<Organization>): Promise<void> {
+    await db.update(organizations).set(updateData).where(eq(organizations.id, id));
   }
 
   async getPendingOrganizations(): Promise<Organization[]> {
@@ -185,7 +199,7 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(organizations, eq(campaigns.organizationId, organizations.id))
       .innerJoin(users, eq(organizations.userId, users.id))
       .innerJoin(categories, eq(campaigns.categoryId, categories.id))
-      .where(eq(campaigns.status, 'approved'))
+      .where(inArray(campaigns.status, ['approved', 'completed'])) // <-- lấy cả approved và completed
       .orderBy(desc(campaigns.createdAt));
 
     return results.map(result => ({
@@ -409,6 +423,28 @@ export class DatabaseStorage implements IStorage {
         adminNote: extra.adminNote,
       })
       .where(eq(campaignExtendRequests.id, id));
+  }
+
+  // Lấy tất cả yêu cầu hoàn thành (type = "complete")
+  async getCampaignCompleteRequests(filter?: { status?: string }): Promise<CampaignExtendRequest[]> {
+    if (filter?.status) {
+      return await db
+        .select()
+        .from(campaignExtendRequests)
+        .where(
+          and(
+            eq(campaignExtendRequests.type, "complete"),
+            eq(campaignExtendRequests.status, filter.status)
+          )
+        )
+        .orderBy(desc(campaignExtendRequests.createdAt));
+    } else {
+      return await db
+        .select()
+        .from(campaignExtendRequests)
+        .where(eq(campaignExtendRequests.type, "complete"))
+        .orderBy(desc(campaignExtendRequests.createdAt));
+    }
   }
 
   // Statistics

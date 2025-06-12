@@ -45,6 +45,22 @@ export default function OrganizationDashboard() {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // State và mutation cho hoàn thành chiến dịch
+  const [completeReason, setCompleteReason] = useState("");
+  const completeCampaignMutation = useMutation({
+    mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
+      return apiRequest("POST", `/api/campaigns/${id}/complete-request`, { reason });
+    },
+    onSuccess: () => {
+      toast({ title: "Đã gửi yêu cầu hoàn thành", description: "Yêu cầu đang chờ quản trị viên duyệt." });
+      setOpenDialogId(null);
+      setCompleteReason("");
+    },
+    onError: () => {
+      toast({ title: "Lỗi", description: "Gửi yêu cầu thất bại.", variant: "destructive" });
+    }
+  });
+
   // Mutation gửi yêu cầu gia hạn hoặc thay đổi mục tiêu
   const extendCampaignMutation = useMutation({
     mutationFn: async ({ id, type, value, reason }: { id: number; type: string; value: string; reason: string }) => {
@@ -262,7 +278,7 @@ export default function OrganizationDashboard() {
                             Cập nhật chiến dịch
                           </Button>
                         </DialogTrigger>
-                        <DialogContent>
+                        <DialogContent className="max-w-2xl">
                           <DialogHeader>
                             <DialogTitle>Cập nhật chiến dịch</DialogTitle>
                           </DialogHeader>
@@ -271,6 +287,7 @@ export default function OrganizationDashboard() {
                               <TabsTrigger value="progress">Cập nhật tiến độ</TabsTrigger>
                               <TabsTrigger value="extend">Gia hạn thời gian</TabsTrigger>
                               <TabsTrigger value="target">Sửa mục tiêu</TabsTrigger>
+                              <TabsTrigger value="complete">Hoàn thành chiến dịch</TabsTrigger>
                             </TabsList>
                             <TabsContent value="progress">
                               <div className="mb-4">
@@ -415,6 +432,34 @@ export default function OrganizationDashboard() {
                                   disabled={!newTarget.trim() || !targetReason.trim() || extendCampaignMutation.isPending}
                                 >
                                   {extendCampaignMutation.isPending ? "Đang gửi..." : "Gửi yêu cầu thay đổi mục tiêu"}
+                                </Button>
+                              </DialogFooter>
+                            </TabsContent>
+                            <TabsContent value="complete">
+                              <div className="space-y-4">
+                                <div>
+                                  <Label htmlFor="complete-reason">Lý do hoàn thành chiến dịch</Label>
+                                  <textarea
+                                    id="complete-reason"
+                                    value={completeReason}
+                                    onChange={e => setCompleteReason(e.target.value)}
+                                    className="border rounded px-2 py-1 w-full mt-1"
+                                    rows={3}
+                                    placeholder="Mô tả lý do và kết quả chiến dịch đã đạt được"
+                                  />
+                                </div>
+                              </div>
+                              <DialogFooter>
+                                <Button
+                                  onClick={() =>
+                                    completeCampaignMutation.mutate({
+                                      id: campaign.id,
+                                      reason: completeReason
+                                    })
+                                  }
+                                  disabled={!completeReason.trim() || completeCampaignMutation.isPending}
+                                >
+                                  {completeCampaignMutation.isPending ? "Đang gửi..." : "Gửi yêu cầu hoàn thành"}
                                 </Button>
                               </DialogFooter>
                             </TabsContent>

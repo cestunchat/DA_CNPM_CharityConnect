@@ -22,7 +22,8 @@ export const actionTypeEnum = pgEnum('action_type', [
   'approve_campaign',
   'reject_campaign',
   'extend_campaign',
-  'disable_campaign'
+  'disable_campaign',
+  'complete_campaign',
 ]);
 
 // Users table

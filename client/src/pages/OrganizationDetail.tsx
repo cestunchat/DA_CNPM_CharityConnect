@@ -115,7 +115,7 @@ export default function OrganizationDetail() {
               </div>
             </div>
             {/* Thông tin tổ chức bên phải, cùng hàng */}
-            {org.role !== "user" && (
+            {/* {org.role !== "user" && (
               <div className="ml-12 grid grid-cols-2 gap-x-8 gap-y-1 text-sm min-w-[320px]">
                 <div className="flex items-center">
                   <span className="font-semibold">Status:</span>&nbsp;
@@ -136,7 +136,7 @@ export default function OrganizationDetail() {
                   <span>{org.createdAt ? new Date(org.createdAt).toLocaleDateString() : ""}</span>
                 </div>
               </div>
-            )}
+            )} */}
           </div>
         </div>
       </div>
@@ -179,7 +179,7 @@ export default function OrganizationDetail() {
                       </div>
                       <div>
                         <h3 className="font-medium text-neutral-900">
-                          <Link 
+                          <Link
                             href={`/campaigns/${donation.campaign?.id || donation.campaignId}`}
                             className="hover:text-primary transition-colors"
                           >
@@ -263,7 +263,7 @@ export default function OrganizationDetail() {
           <div className="space-y-4">
             <div className="text-center p-4 bg-primary/5 rounded-lg">
               <DollarSign className="w-8 h-8 text-primary mx-auto mb-2" />
-              <div className="text-2xl font-bold text-primary">${Math.round(totalDonated)}</div>
+              <div className="text-2xl font-bold text-primary">{Math.round(totalDonated).toLocaleString("vi-VN")}VNĐ</div>
               <div className="text-sm text-neutral-600">
                 {org.role === "user"
                   ? "Tổng số tiền đã quyên góp"
