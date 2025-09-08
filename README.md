@@ -1,9 +1,11 @@
 # CharityConnect
 
+## English below
+
 CharityConnect là nền tảng gây quỹ cộng đồng, kết nối nhà hảo tâm với các tổ chức thiện nguyện, đảm bảo minh bạch và xác thực trong mọi hoạt động.
 Trang web này được thực hiện trong khuôn khổ đồ án Công nghệ phần mềm
 
-## Tính năng nổi bật
+### Tính năng nổi bật
 
 - Quản lý chiến dịch gây quỹ: Tạo, duyệt, cập nhật tiến độ, hoàn thành chiến dịch.
 - Quyên góp trực tuyến: Hỗ trợ quyên góp qua chuyển khoản, Momo QR, theo dõi lịch sử quyên góp.
@@ -14,7 +16,7 @@ Trang web này được thực hiện trong khuôn khổ đồ án Công nghệ 
 - Bảo mật: Xác thực JWT, phân quyền người dùng (user, organization, admin).
 - Giao diện hiện đại: Responsive, dễ sử dụng, tối ưu cho desktop và mobile.
 
-## Công nghệ sử dụng
+### Công nghệ sử dụng
 
 - Frontend: React, TypeScript, Vite, TailwindCSS, React Query, Lucide Icons
 - Backend: Node.js, Express, Drizzle ORM
@@ -23,15 +25,15 @@ Trang web này được thực hiện trong khuôn khổ đồ án Công nghệ 
 - File Storage: Lưu trữ file minh chứng, ảnh chiến dịch
 - Dev Tools: Docker, Prettier
 
-## Cách build & chạy dự án
+### Cách build & chạy dự án
 
-### Yêu cầu
+#### Yêu cầu
 
 - Node.js >= 18
 - Docker (khuyến nghị)
 - PostgreSQL
 
-### Cài đặt
+#### Cài đặt
 
 1. Clone repo:
 
@@ -61,7 +63,7 @@ Trang web này được thực hiện trong khuôn khổ đồ án Công nghệ 
    docker-compose up -d
    ```
 
-### Chạy dự án
+#### Chạy dự án
 
 ```sh
 npm run dev
@@ -71,9 +73,93 @@ npm run dev
 
 ---
 
-## Thư mục chính
+#### Thư mục chính
 
-- `client/` – Source code frontend React
+- `client/` – Source code frontend Typescript
 - `server/` – Source code backend Node.js/Express
 - `shared/` – Schema chung cho backend/frontend
 - `uploads/` – Lưu trữ file minh chứng, ảnh
+
+---
+
+---
+
+## English
+
+CharityConnect is a community fundraising platform that connects donors with charitable organizations, ensuring transparency and authenticity in all activities.
+This website is developed as part of the Software Engineering project.
+
+## Key Features
+
+- Fundraising campaign management: Create, approve, update progress, complete campaigns.
+- Online donation: Support donations via bank transfer, Momo QR, track donation history.
+- Organization management: Register, verify organizations, manage profiles and campaigns.
+- Rating system: Rate campaigns and organizations, display average scores.
+- Admin dashboard: Approve/reject organizations and campaigns, request edits, activity logs.
+- Transparent statistics: Display total donations, number of campaigns, organizations, donors.
+- Security: JWT authentication, user roles (user, organization, admin).
+- Modern UI: Responsive, easy to use, optimized for desktop and mobile.
+
+## Technologies Used
+
+- Frontend: React, TypeScript, Vite, TailwindCSS, React Query, Lucide Icons
+- Backend: Node.js, Express, Drizzle ORM
+- Database: PostgreSQL (or SQLite for development)
+- Authentication: JWT
+- File Storage: Store proof files, campaign images
+- Dev Tools: Docker, Prettier
+
+## Build & Run Instructions
+
+### Requirements
+
+- Node.js >= 18
+- Docker (recommended)
+- PostgreSQL
+
+### Setup
+
+1. Clone the repository:
+
+   ```sh
+   git clone <repo-url>
+   cd charityconnect
+   ```
+
+2. Install dependencies:
+
+   ```sh
+   npm install
+   cd client
+   npm install
+   cd ../server
+   npm install
+   ```
+
+3. Configure environment:
+
+   - Create `.env` file in the root directory, refer to `.env.example`.
+   - Create `.docker-compose.yml` in the root directory, refer to `docker-compose.example.yml`.
+
+4. Start the database with Docker (recommended):
+
+   ```sh
+   docker-compose up -d
+   ```
+
+### Run the project
+
+```sh
+npm run dev
+```
+
+- Access [http://localhost:5000](http://localhost:5000) to use the application.
+
+---
+
+## Main Directories
+
+- `client/` – Typescript frontend source code
+- `server/` – Node.js/Express backend source code
+- `shared/` – Shared schema for backend/frontend
+- `uploads/` – Store proof files, images
