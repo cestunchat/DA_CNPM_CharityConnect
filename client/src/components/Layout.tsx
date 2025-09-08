@@ -61,10 +61,10 @@ export default function Layout({ children }: LayoutProps) {
             <div className="flex items-center space-x-4">
               {!isAuthenticated ? (
                 <>
-                  <Button variant="ghost" onClick={() => setLocation('/login')}>
+                  <Button onClick={() => setLocation('/login')}>
                     Đăng nhập
                   </Button>
-                  <Button onClick={() => setLocation('/register')}>
+                  <Button variant="ghost" onClick={() => setLocation('/register')}>
                     Đăng ký
                   </Button>
                 </>
@@ -109,7 +109,7 @@ export default function Layout({ children }: LayoutProps) {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
-                  
+
                   {/* Mobile menu */}
                   <div className="md:hidden">
                     <Sheet>
@@ -155,16 +155,16 @@ export default function Layout({ children }: LayoutProps) {
                 Kết nối trái tim và những mục tiêu thông qua hoạt động từ thiện minh bạch, xác thực.
               </p>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Dành cho nhà hảo tâm</h3>
               <ul className="space-y-2 text-neutral-400">
                 <li><Link href="/campaigns" className="hover:text-white transition-colors">Xem các chiến dịch</Link></li>
-                
+
                 <li><Link href="/my-donations" className="hover:text-white transition-colors">Lịch sử quyên góp</Link></li>
               </ul>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Dành cho tổ chức</h3>
               <ul className="space-y-2 text-neutral-400">
@@ -172,7 +172,7 @@ export default function Layout({ children }: LayoutProps) {
                 <li><Link href="/create-campaign" className="hover:text-white transition-colors">Tạo chiến dịch</Link></li>
               </ul>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Hỗ trợ</h3>
               <ul className="space-y-2 text-neutral-400">
@@ -183,7 +183,7 @@ export default function Layout({ children }: LayoutProps) {
               </ul>
             </div>
           </div>
-          
+
           <div className="border-t border-neutral-800 mt-12 pt-8 text-center text-neutral-400">
             <p>&copy; 2024 CharityConnect. Đã đăng ký bản quyền. Xây dựng với sự minh bạch và tin cậy.</p>
           </div>
