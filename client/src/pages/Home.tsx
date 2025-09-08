@@ -52,8 +52,8 @@ export default function Home() {
         <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center text-center text-white">
             <h1 className="text-4xl lg:text-5xl font-bold leading-tight mb-6 drop-shadow-lg">
-              Quyên góp minh bạch.<br />
-              <span className="text-blue-200">Chung tay gieo mầm hạnh phúc.</span>
+              Quyên góp minh bạch<br />
+              <span className="text-blue-200">Chung tay gieo mầm hạnh phúc</span>
             </h1>
             <p className="text-xl text-blue-100 mb-8 leading-relaxed drop-shadow">
               Kết nối với các tổ chức uy tín và theo dõi từng đóng góp của bạn tạo nên thay đổi tích cực cho cộng đồng.
