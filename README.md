@@ -67,7 +67,7 @@ Trang web này được thực hiện trong khuôn khổ đồ án Công nghệ 
 npm run dev
 ```
 
-- Truy cập [http://localhost:5000](http://localhost:5000 để sử dụng ứng dụng.
+- Truy cập [http://localhost:5000](http://localhost:5000) để sử dụng ứng dụng.
 
 ---
 
